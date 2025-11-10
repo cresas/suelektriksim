@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Su Akışı ve Elektrik Akımı Keşif Simülasyonu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root{
+          --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+          --bg: #0f172a;
+          --text: #f1f5f9;
+          --text-muted: #94a3b8;
+          --border: #334155;
+          --border-strong: #475569;
+          --panel: #1e293b;
+          --panel-hover: #334155;
+          --card-bg: #1e293b;
+          --card-text: #f1f5f9;
+          --green: #10b981;
+          --green-glow: #34d399;
+          --rose: #f43f5e;
+          --rose-glow: #fb7185;
+          --accent: #06b6d4;
+          --accent-glow: #22d3ee;
+          --shadow: rgba(0,0,0,.3);
+          --shadow-light: rgba(0,0,0,.1);
+        }
+
+        [data-theme="light"]{
+          --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+          --bg: #f8fafc;
+          --text: #1e293b;
+          --text-muted: #64748b;
+          --border: #cbd5e1;
+          --border-strong: #94a3b8;
+          --panel: #ffffff;
+          --panel-hover: #f1f5f9;
+          --card-bg: #ffffff;
+          --card-text: #1e293b;
+          --green: #10b981;
+          --green-glow: #34d399;
+          --rose: #f43f5e;
+          --rose-glow: #fb7185;
+          --accent: #06b6d4;
+          --accent-glow: #0891b2;
+          --shadow: rgba(0,0,0,.2);
+          --shadow-light: rgba(0,0,0,.05);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body{
+          font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+          background: var(--bg);
+          background-image: var(--bg-gradient);
+          background-attachment: fixed;
+          color: var(--text);
+          line-height: 1.6;
+          min-height: 100vh;
+          margin: 0;
+          padding: 0;
+		  transform: scale(0.7);
+		    transform-origin: top center;  /* ← kritik satır */
+
+		  overflow : hidden;
+        }
+
+        h1 {
+          margin-top: 0;
+        }
+  
+        .theme-toggle{
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          z-index: 1000;
+          background: var(--panel);
+          border: 2px solid var(--border);
+          color: var(--text);
+          width: 50px;
+          height: 50px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .theme-toggle:hover{
+          background: var(--panel-hover);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px var(--shadow);
+        }
+        
+        .theme-toggle .icon{
+          font-size: 20px;
+          transition: transform 0.3s ease;
+        }
+        
+        [data-theme="light"] .theme-toggle .sun{
+          display: none;
+        }
+        
+        [data-theme="light"] .theme-toggle .moon{
+          display: block;
+        }
+        
+        .theme-toggle .sun{
+          display: block;
+        }
+        
+        .theme-toggle .moon{
+          display: none;
+        }
+        
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(to bottom right, var(--accent), var(--green));
+            color: white;
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 250px;
+            background-color: var(--panel);
+            color: var(--text);
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+            border: 1px solid var(--border);
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--green);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Kontrol paneli çerçeveleri */
+        .control-panel-frame{
+          background: var(--panel);
+          border: 2px solid var(--border-strong);
+          box-shadow: 0 4px 12px var(--shadow);
+          transition: all 0.3s ease;
+        }
+
+        .control-panel-frame:hover{
+          border-color: var(--accent);
+          box-shadow: 0 6px 20px var(--shadow);
+          transform: translateY(-1px);
+        }
+
+        .control-item-frame{
+          background: var(--card-bg);
+          border: 1px solid var(--border);
+          box-shadow: 0 2px 8px var(--shadow-light);
+          transition: all 0.2s ease;
+        }
+
+        .control-item-frame:hover{
+          border-color: var(--green);
+          box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .status-indicator{
+          background: var(--panel);
+          border: 1px solid var(--border);
+          color: var(--text);
+        }
+
+        .value-display{
+          background: #ffffff;
+          border: 1px solid var(--border);
+          color: var(--card-text);
+        }
+
+        .gradient-card{
+          background: var(--panel);
+          border: 2px solid var(--border-strong);
+          box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .info-card{
+          background: var(--panel);
+          border: 1px solid var(--border);
+          box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .control-button{
+          background: var(--panel);
+          border: 1px solid var(--border);
+          color: var(--text);
+          transition: all 0.2s ease;
+        }
+
+        .control-button:hover{
+          background: var(--panel-hover);
+          border-color: var(--accent);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px var(--shadow);
+        }
+		
+		.text-center{
+          padding : 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Tema Değiştirme Butonu -->
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span class="icon sun">☀️</span>
+      <span class="icon moon">🌙</span>
+    </div>
+
+    <div class="min-h-screen px-4 pt-0 pb-4">
+        <div class="max-w-7xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-6 animate-fade-in">
+                <h1 class="text-4xl font-bold mb-4 mt-0" style="color: var(--text)">
+                    🔬 Su Akışı ve Elektrik Akımı Keşif Simülasyonu
+                </h1>
+                <p class="text-lg max-w-4xl mx-auto" style="color: var(--text-muted)">
+                    Suyun akışı ve elektrik akımının hareketi, potansiyel fark, direnç gibi kavramların görselleştirilmesi için kullanılan elektrik devresini karşılaştıran simülasyonu inceleyiniz.
+                </p>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="mb-6">
+                <div class="grid grid-cols-3 gap-2 p-1 rounded-lg" style="background: var(--panel)">
+                    <button class="tab-btn active px-4 py-2 rounded-xl font-semibold" onclick="switchTab('simulation')" style="color: var(--text)">Simülasyon</button>
+                    <button class="tab-btn px-4 py-2 rounded-xl font-semibold" onclick="switchTab('concepts')" style="color: var(--text)">Kavramlar</button>
+                    <button class="tab-btn px-4 py-2 rounded-xl font-semibold" onclick="switchTab('guide')" style="color: var(--text)">Kullanım Kılavuzu</button>
+                </div>
+            </div>
+
+            <!-- Simulation Tab -->
+            <div id="simulation-tab" class="tab-content">
+                <!-- Main Simulations -->
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 mb-8">
+                    <!-- Water Pipe System -->
+                    <div class="p-8 rounded-lg border-2 gradient-card">
+                        <h2 class="text-3xl font-bold mb-6 flex items-center justify-center" style="color: var(--accent)">
+                            <div class="w-8 h-8 rounded-full mr-4" style="background: var(--accent)"></div>
+                            💧 Su Tesisatı Sistemi
+                        </h2>
+                        <div class="flex justify-center">
+                            <canvas id="waterCanvas" width="450" height="380" class="border rounded-lg value-display"></canvas>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-xl mt-4">
+                            <div class="p-3 rounded-lg control-item-frame">
+                                <div class="font-semibold" style="color: var(--accent)">Su Akış Durumu</div>
+                                <div id="waterStatus" style="color: var(--accent-glow)">Normal</div>
+                            </div>
+                            <div class="p-3 rounded-lg control-item-frame">
+                                <div class="font-semibold" style="color: var(--green)">Sistem Durumu</div>
+                                <div id="waterSystemStatus" class="font-bold" style="color: var(--green-glow)">ÇALIŞIYOR</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Electric Circuit -->
+                    <div class="p-8 rounded-lg border-2 gradient-card">
+                        <h2 class="text-3xl font-bold mb-6 flex items-center justify-center" style="color: var(--green)">
+                            <div class="w-8 h-8 rounded-full mr-4" style="background: var(--green)"></div>
+                            ⚡ Elektrik Devresi
+                        </h2>
+                        <div class="flex justify-center">
+                            <canvas id="electricCanvas" width="450" height="350" class="border rounded-lg value-display"></canvas>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-xl mt-4">
+                            <div class="p-3 rounded-lg control-item-frame">
+                                <div class="font-semibold" style="color: var(--rose)">Elektrik Akım Durumu</div>
+                                <div id="electricStatus" style="color: var(--rose-glow)">Normal</div>
+                            </div>
+                            <div class="p-3 rounded-lg control-item-frame">
+                                <div class="font-semibold" style="color: var(--green)">Ampul Parlaklığı</div>
+                                <div id="bulbBrightness" class="font-bold" style="color: var(--accent)">50%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Panel -->
+                <div class="p-4 rounded-lg control-panel-frame">
+                    <h3 class="text-lg font-semibold mb-4 text-center" style="color: var(--text)">
+                        🎛️ Kontrol Paneli
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                        <!-- Main Switch -->
+                        <div class="p-3 control-item-frame rounded-lg">
+                            <div class="text-center">
+                                <h4 class="font-medium text-xl mb-2" style="color: var(--text)">Vana/Anahtar</h4>
+                                <div class="flex items-center justify-center space-x-2 mb-2">
+                                    <label class="switch">
+                                        <input type="checkbox" id="systemSwitch" checked onchange="updateSystem()">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div class="tooltip">
+                                        <button class="text-xl" style="color: var(--text-muted)">❓</button>
+                                        <span class="tooltiptext">Vana kapalı olduğunda su akmaz, anahtar kapalı olduğunda elektrik akmaz. Her ikisi de akışı kontrol eder.</span>
+                                    </div>
+                                </div>
+                                <div id="systemSwitchStatus" class="text-xl font-bold" style="color: var(--green)">AÇIK</div>
+                            </div>
+                        </div>
+
+                        <!-- Voltage/Pressure Control -->
+                        <div class="p-3 control-item-frame rounded-lg">
+                            <div class="text-center">
+                                <div class="flex items-center justify-center space-x-1 mb-3">
+                                    <h4 class="font-medium text-xl" style="color: var(--text)">Su/Pil Gücü</h4>
+                                    <div class="tooltip">
+                                        <button class="text-xl" style="color: var(--text-muted)">❓</button>
+                                        <span class="tooltiptext">Su deposunun yüksekliği arttıkça su daha hızlı akar. Pil sayısı arttıkça elektrik akımı artar.</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-center space-x-2 mb-2">
+                                    <button onclick="decrementValue('voltage')" class="h-8 w-8 rounded control-button">−</button>
+                                    <div id="voltageValue" class="text-xl font-bold min-w-[2.5rem] text-center value-display px-2 py-1 rounded" style="color: var(--rose)">5</div>
+                                    <button onclick="incrementValue('voltage')" class="h-8 w-8 rounded control-button">+</button>
+                                </div>
+                                <div id="voltageLabel" class="text-xs" style="color: var(--rose-glow)">Orta</div>
+                            </div>
+                        </div>
+
+                        <!-- Filter/Resistance Control -->
+                        <div class="p-3 control-item-frame rounded-lg">
+                            <div class="text-center">
+                                <div class="flex items-center justify-center space-x-1 mb-2">
+                                    <h4 class="font-medium text-xl" style="color: var(--text)">Filtre/Direnç</h4>
+                                    <div class="tooltip">
+                                        <button class="text-xl" style="color: var(--text-muted)">❓</button>
+                                        <span class="tooltiptext">Su filtresi su akışını zorlaştırır. Elektrik direnci de elektron akışını zorlaştırır.</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-center space-x-2 mb-2">
+                                    <label class="switch">
+                                        <input type="checkbox" id="filterSwitch" checked onchange="updateSystem()">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div id="resistanceControl">
+                                    <div class="flex items-center justify-center space-x-2 mb-2">
+                                        <button onclick="decrementValue('resistance')" class="h-8 w-8 rounded control-button">−</button>
+                                        <div id="resistanceValue" class="text-xl font-bold min-w-[2.5rem] text-center value-display px-2 py-1 rounded" style="color: var(--accent)">2</div>
+                                        <button onclick="incrementValue('resistance')" class="h-8 w-8 rounded control-button">+</button>
+                                    </div>
+                                    <div id="resistanceLabel" class="text-xs" style="color: var(--accent-glow)">Az</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wire Thickness -->
+                        <div class="p-3 control-item-frame rounded-lg">
+                            <div class="text-center">
+                                <div class="flex items-center justify-center space-x-1 mb-3">
+                                    <h4 class="font-medium text-xl" style="color: var(--text)">Kalınlık</h4>
+                                    <div class="tooltip">
+                                        <button class="text-xl" style="color: var(--text-muted)">❓</button>
+                                        <span class="tooltiptext">İnce boru suyun geçişini zorlaştırır. İnce tel de elektrik akımının geçişini zorlaştırır.</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-center space-x-2 mb-2">
+                                    <button onclick="decrementValue('wireThickness')" class="h-8 w-8 rounded control-button">−</button>
+                                    <div id="wireThicknessValue" class="text-xl font-bold min-w-[2.5rem] text-center value-display px-2 py-1 rounded" style="color: var(--green)">5</div>
+                                    <button onclick="incrementValue('wireThickness')" class="h-8 w-8 rounded control-button">+</button>
+                                </div>
+                                <div id="wireThicknessLabel" class="text-xs" style="color: var(--green-glow)">Orta</div>
+                            </div>
+                        </div>
+
+                        <!-- Wire Length -->
+                        <div class="p-3 control-item-frame rounded-lg">
+                            <div class="text-center">
+                                <div class="flex items-center justify-center space-x-1 mb-3">
+                                    <h4 class="font-medium text-xl" style="color: var(--text)">Uzunluk</h4>
+                                    <div class="tooltip">
+                                        <button class="text-xl" style="color: var(--text-muted)">❓</button>
+                                        <span class="tooltiptext">Uzun boru/tel, akışa daha fazla direnç oluşturur. Kısa boru/tel akışı kolaylaştırır.</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-center space-x-2 mb-2">
+                                    <button onclick="decrementValue('wireLength')" class="h-8 w-8 rounded control-button">−</button>
+                                    <div id="wireLengthValue" class="text-xl font-bold min-w-[2.5rem] text-center value-display px-2 py-1 rounded" style="color: var(--accent)">5</div>
+                                    <button onclick="incrementValue('wireLength')" class="h-8 w-8 rounded control-button">+</button>
+                                </div>
+                                <div id="wireLengthLabel" class="text-xs" style="color: var(--accent-glow)">Orta</div>
+                            </div>
+                        </div>
+
+                        <!-- Current Display -->
+                        <div class="p-3 control-item-frame rounded-lg">
+                            <div class="text-center">
+                                <h4 class="font-medium text-xl mb-2" style="color: var(--text)">Akış/Akım</h4>
+                                <div id="currentValue" class="text-xl font-bold mb-2" style="color: var(--green)">ORTA</div>
+                                <div class="w-full rounded-full h-2 status-indicator">
+                                    <div id="currentBar" class="h-2 rounded-full transition-all duration-500" style="background: linear-gradient(to right, var(--green), var(--accent)); width: 50%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concepts Tab -->
+            <div id="concepts-tab" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto p-6">
+                    <h1 class="text-3xl font-bold mb-8 text-center" style="color: var(--text)">Temel Kavramlar</h1>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <!-- Potansiyel Fark -->
+                        <div class="p-6 border-l-4 rounded-lg shadow info-card" style="border-color: var(--accent)">
+                            <h2 class="text-xl font-semibold mb-4" style="color: var(--accent)">Potansiyel Fark (Gerilim)</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <h3 class="font-medium mb-2" style="color: var(--text)">Su Sisteminde:</h3>
+                                    <p class="text-xl" style="color: var(--text-muted)">
+                                        Su deposunun yüksekliği, suyun akış gücünü belirler. Yükseklik arttıkça, 
+                                        su daha büyük bir basınçla akar.
+                                    </p>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium mb-2" style="color: var(--text)">Elektrik Devresinde:</h3>
+                                    <p class="text-xl" style="color: var(--text-muted)">
+                                        Pilin sağladığı gerilim (voltaj), elektronların hareket etme eğilimini belirler. 
+                                        Gerilim arttıkça, elektronlar daha büyük bir kuvvetle hareket eder.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Direnç -->
+                        <div class="p-6 border-l-4 rounded-lg shadow info-card" style="border-color: var(--rose)">
+                            <h2 class="text-xl font-semibold mb-4" style="color: var(--rose)">Direnç</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <h3 class="font-medium mb-2" style="color: var(--text)">Su Sisteminde:</h3>
+                                    <p class="text-xl" style="color: var(--text-muted)">
+                                        Filtre veya dar borular, suyun akışını zorlaştırır ve yavaşlatır.
+                                    </p>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium mb-2" style="color: var(--text)">Elektrik Devresinde:</h3>
+                                    <p class="text-xl" style="color: var(--text-muted)">
+                                        Direnç elemanları, elektronların hareketini zorlaştırır ve akımı azaltır.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Akış/Akım -->
+                        <div class="p-6 border-l-4 rounded-lg shadow info-card" style="border-color: var(--green)">
+                            <h2 class="text-xl font-semibold mb-4" style="color: var(--green)">Akış / Akım</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <h3 class="font-medium mb-2" style="color: var(--text)">Su Sisteminde:</h3>
+                                    <p class="text-xl" style="color: var(--text-muted)">
+                                        Borulardan akan suyun miktarı, birim zamanda geçen su hacmidir.
+                                    </p>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium mb-2" style="color: var(--text)">Elektrik Devresinde:</h3>
+                                    <p class="text-xl" style="color: var(--text-muted)">
+                                        Telden geçen elektrik akımı, birim zamanda geçen elektron miktarıdır.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Akış/Akım Kontrolü -->
+                        <div class="p-6 border-l-4 rounded-lg shadow info-card" style="border-color: var(--accent)">
+                            <h2 class="text-xl font-semibold mb-4" style="color: var(--accent)">Akış/Akım Kontrolü</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <h3 class="font-medium mb-2" style="color: var(--text)">Su Sisteminde:</h3>
+                                    <p class="text-xl" style="color: var(--text-muted)">
+                                        Vana, suyun akışını kontrol eder veya tamamen durdurur.
+                                    </p>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium mb-2" style="color: var(--text)">Elektrik Devresinde:</h3>
+                                    <p class="text-xl" style="color: var(--text-muted)">
+                                        Anahtar, elektrik akımını kontrol eder veya tamamen keser.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analoji Sınırları -->
+                    <div class="p-6 rounded-lg border" style="background: var(--panel); border-color: var(--border)">
+                        <h2 class="text-xl font-semibold mb-4" style="color: var(--accent)">Analoji Sınırları</h2>
+                        <p class="mb-4" style="color: var(--text-muted)">
+                            Su ve elektrik analojisi kavramları anlamak için yararlı olsa da, bazı sınırlamaları vardır:
+                        </p>
+                        <ul class="space-y-2" style="color: var(--text-muted)">
+                            <li class="flex items-start">
+                                <span class="mr-2" style="color: var(--accent)">•</span>
+                                Elektrik akımı ışık hızına yakın hızlarda hareket ederken, su akışı çok daha yavaştır.
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2" style="color: var(--accent)">•</span>
+                                Elektrik devresinde elektronlar tüketilmez, sadece enerji aktarırlar. Su sisteminde ise su kullanılabilir.
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2" style="color: var(--accent)">•</span>
+                                Elektrik akımı, telin her yerinde aynı anda değişiklik gösterir, su akışı ise borunun bir ucundan diğerine doğru ilerler.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guide Tab -->
+            <div id="guide-tab" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto p-6">
+                    <h1 class="text-3xl font-bold mb-8 text-center" style="color: var(--text)">📖 Kullanım Kılavuzu</h1>
+
+                    <!-- Başlangıç -->
+                    <div class="p-6 mb-6 border-l-4 rounded-lg shadow info-card" style="border-color: var(--green)">
+                        <h2 class="text-xl font-semibold mb-4" style="color: var(--green)">🚀 Nasıl Başlayınız?</h2>
+                        <div class="space-y-3" style="color: var(--text)">
+                            <p>1. <strong>Simülasyon</strong> sekmesinde iki farklı sistem göreceksiniz:</p>
+                            <ul class="ml-6 space-y-1">
+                                <li>• 💧 <strong>Su Tesisatı Sistemi:</strong> Suyun borularda akışını gösterir.</li>
+                                <li>• ⚡ <strong>Elektrik Devresi:</strong> Elektronların tellerde hareketini gösterir.</li>
+                            </ul>
+                            <p>2. Alt kısımdaki kontrol panelini kullanarak değişiklikler yapınız.</p>
+                            <p>3. Her değişikliğin her iki sistemde nasıl etki yarattığını gözlemleyiniz.</p>
+                        </div>
+                    </div>
+
+                    <!-- Kontroller -->
+                    <div class="p-6 mb-6 border-l-4 rounded-lg shadow info-card" style="border-color: var(--accent)">
+                        <h2 class="text-xl font-semibold mb-4" style="color: var(--accent)">🎛️ Kontrolleri Nasıl Kullanınız?</h2>
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-lg border" style="background: var(--panel); border-color: var(--border)">
+                                <h3 class="font-semibold mb-2" style="color: var(--green)">💡 İpucu: Yardım Alınız</h3>
+                                <p class="text-xl" style="color: var(--text-muted)">
+                                    Her kontrol yanındaki <strong>❓ soru işareti</strong> butonuna farenizi getirdiğinizde 
+                                    o kontrolün ne işe yaradığını açıklayan bilgi penceresi açılacaktır.
+                                </p>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-3">
+                                    <div>
+                                        <h3 class="font-semibold" style="color: var(--text)">🔋 Gerilim (Basınç)</h3>
+                                        <p class="text-xl" style="color: var(--text-muted)">+ ve - butonlarıyla pil gücünü / su basıncını değiştiriniz.</p>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold" style="color: var(--text)">🚫 Direnç</h3>
+                                        <p class="text-xl" style="color: var(--text-muted)">+ ve - butonlarıyla akıma karşı olan engeli ayarlayınız.</p>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold" style="color: var(--text)">🔛 Sistem Açık/Kapalı</h3>
+                                        <p class="text-xl" style="color: var(--text-muted)">Düğmeye basarak sistemi açıp kapatınız.</p>
+                                    </div>
+                                </div>
+                                <div class="space-y-3">
+                                    <div>
+                                        <h3 class="font-semibold" style="color: var(--text)">📏 Tel/Boru Uzunluğu</h3>
+                                        <p class="text-xl" style="color: var(--text-muted)">+ ve - butonlarıyla uzunluğu değiştiriniz (uzun tel/boru daha fazla direnç oluşturur).</p>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold" style="color: var(--text)">📐 Tel/Boru Kalınlığı</h3>
+                                        <p class="text-xl" style="color: var(--text-muted)">+ ve - butonlarıyla kalınlığı değiştiriniz (kalın tel/boru daha az direnç oluşturur).</p>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-semibold" style="color: var(--text)">🔍 Filtre/Direnç</h3>
+                                        <p class="text-xl" style="color: var(--text-muted)">Filtre/direnç elemanını açıp kapatınız.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tema değişikliği sayfa yükleme
+        function initTheme() {
+            const savedTheme = localStorage.getItem('water-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('water-theme', newTheme);
+            
+            // Tema değişikliği animasyonu
+            const themeToggle = document.querySelector('.theme-toggle .icon');
+            if(themeToggle){
+              themeToggle.style.transform = 'rotate(360deg)';
+              setTimeout(() => {
+                themeToggle.style.transform = 'rotate(0deg)';
+              }, 300);
+            }
+        }
+
+        // State management
+        let state = {
+            voltage: 5,
+            resistance: 2,
+            isSystemOn: true,
+            wireLength: 5,
+            wireThickness: 5,
+            hasFilter: true
+        };
+
+        let waterParticles = [];
+        let electrons = [];
+        let waterAnimationId = null;
+        let electricAnimationId = null;
+
+        // Calculate current based on state
+        function calculateCurrent() {
+            if (!state.isSystemOn) return 0;
+            
+            let baseResistance = state.hasFilter ? state.resistance : 0.5;
+            const thicknessResistance = Math.max(0.1, (11 - state.wireThickness) * 0.3);
+            const lengthResistance = state.wireLength * 0.2;
+            const totalResistance = baseResistance + thicknessResistance + lengthResistance;
+            
+            return state.voltage / totalResistance;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            const tabs = ['simulation', 'concepts', 'guide'];
+            tabs.forEach(tab => {
+                const content = document.getElementById(`${tab}-tab`);
+                const btn = document.querySelectorAll('.tab-btn')[tabs.indexOf(tab)];
+                
+                if (tab === tabName) {
+                    content.classList.remove('hidden');
+                    btn.classList.add('active');
+                } else {
+                    content.classList.add('hidden');
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Value controls
+        function incrementValue(name) {
+            const maxValues = { voltage: 10, resistance: 10, wireThickness: 10, wireLength: 10 };
+            if (state[name] < maxValues[name]) {
+                state[name]++;
+                updateSystem();
+            }
+        }
+
+        function decrementValue(name) {
+            if (state[name] > 1) {
+                state[name]--;
+                updateSystem();
+            }
+        }
+
+        // Update system
+        function updateSystem() {
+            state.isSystemOn = document.getElementById('systemSwitch').checked;
+            state.hasFilter = document.getElementById('filterSwitch').checked;
+            
+            const current = calculateCurrent();
+            
+            // Update UI elements
+            document.getElementById('voltageValue').textContent = state.voltage;
+            document.getElementById('resistanceValue').textContent = state.resistance;
+            document.getElementById('wireThicknessValue').textContent = state.wireThickness;
+            document.getElementById('wireLengthValue').textContent = state.wireLength;
+            
+            // Update labels
+            document.getElementById('voltageLabel').textContent = state.voltage <= 3 ? 'Düşük' : state.voltage <= 7 ? 'Orta' : 'Yüksek';
+            document.getElementById('resistanceLabel').textContent = state.resistance <= 3 ? 'Az' : state.resistance <= 7 ? 'Orta' : 'Çok';
+            document.getElementById('wireThicknessLabel').textContent = state.wireThickness <= 3 ? 'İnce' : state.wireThickness <= 7 ? 'Orta' : 'Kalın';
+            document.getElementById('wireLengthLabel').textContent = state.wireLength <= 3 ? 'Kısa' : state.wireLength <= 7 ? 'Orta' : 'Uzun';
+            
+            // Update system status
+            document.getElementById('systemSwitchStatus').textContent = state.isSystemOn ? 'AÇIK' : 'KAPALI';
+            document.getElementById('systemSwitchStatus').style.color = state.isSystemOn ? 'var(--green)' : 'var(--rose)';
+            
+            // Update current display
+            let currentText = !state.isSystemOn ? 'DURMUŞ' : 
+                             current <= 1 ? 'ÇOK YAVAŞ' : 
+                             current <= 3 ? 'YAVAŞ' : 
+                             current <= 6 ? 'ORTA' : 
+                             current <= 10 ? 'HIZLI' : 'ÇOK HIZLI';
+            document.getElementById('currentValue').textContent = currentText;
+            document.getElementById('currentBar').style.width = `${state.isSystemOn ? Math.min(100, (current / 12) * 100) : 0}%`;
+            
+            // Update water status
+            let waterStatusText = !state.isSystemOn ? 'Durmuş' : 
+                                 current <= 1 ? 'Çok Yavaş' : 
+                                 current <= 3 ? 'Yavaş' : 
+                                 current <= 6 ? 'Normal' : 'Hızlı';
+            document.getElementById('waterStatus').textContent = waterStatusText;
+            
+            let systemStatusText = state.isSystemOn ? 'ÇALIŞIYOR' : 'KAPALI';
+            document.getElementById('waterSystemStatus').textContent = systemStatusText;
+            document.getElementById('waterSystemStatus').style.color = state.isSystemOn ? 'var(--green)' : 'var(--rose)';
+            
+            // Update electric status
+            let electricStatusText = !state.isSystemOn ? 'Durmuş' : 
+                                     current <= 1 ? 'Çok Yavaş' : 
+                                     current <= 3 ? 'Yavaş' : 
+                                     current <= 6 ? 'Normal' : 'Hızlı';
+            document.getElementById('electricStatus').textContent = electricStatusText;
+            
+            let brightnessText = (state.isSystemOn && current > 0.1) ? `${Math.round((current / 12) * 100)}%` : 'SÖNüK';
+            document.getElementById('bulbBrightness').textContent = brightnessText;
+            document.getElementById('bulbBrightness').style.color = (state.isSystemOn && current > 0.1) ? 'var(--accent)' : 'var(--rose)';
+            
+            // Show/hide resistance control
+            document.getElementById('resistanceControl').style.display = state.hasFilter ? 'block' : 'none';
+            
+            // Initialize particles
+            initParticles();
+        }
+
+        // Initialize particles
+        function initParticles() {
+            const current = calculateCurrent();
+            
+            // Water particles
+            waterParticles = Array.from({ length: 25 }, (_, i) => ({
+                x: 50 + i * 12,
+                y: 180,
+                speed: state.isSystemOn ? current * 0.6 : 0
+            }));
+            
+            // Electrons
+            const electronCount = state.isSystemOn ? Math.max(8, Math.min(50, Math.floor(current * 6))) : 0;
+            electrons = Array.from({ length: electronCount }, (_, i) => ({
+                x: 80 + (i * (current > 0 ? Math.max(5, 300 / electronCount) : 15)) % 300,
+                y: 150,
+                speed: state.isSystemOn ? Math.max(0.5, current * 1.2) : 0,
+                pathSegment: Math.floor(i / Math.max(1, electronCount / 6)) % 6
+            }));
+        }
+
+        // Water pipe system animation
+        function animateWaterSystem() {
+            const canvas = document.getElementById('waterCanvas');
+            const ctx = canvas.getContext('2d');
+            const current = calculateCurrent();
+            const pipeWidth = Math.max(5, 10 - state.resistance);
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Get theme colors
+            const panelColor = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim();
+            const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+            const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+            const greenColor = getComputedStyle(document.documentElement).getPropertyValue('--green').trim();
+            const roseColor = getComputedStyle(document.documentElement).getPropertyValue('--rose').trim();
+            
+            // Draw water tanks
+            const leftTankHeight = 80 + state.voltage * 8;
+            const rightTankHeight = 60;
+            
+            // Left tank
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(20, 220 - leftTankHeight, 80, leftTankHeight);
+            ctx.fillStyle = panelColor;
+            ctx.fillRect(25, 225 - leftTankHeight, 70, leftTankHeight - 10);
+            ctx.fillStyle = '#DBEAFE';
+            ctx.fillRect(25, 225 - leftTankHeight, 70, 10);
+            
+            // Right tank
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(350, 220 - rightTankHeight, 80, rightTankHeight);
+            ctx.fillStyle = panelColor;
+            ctx.fillRect(355, 225 - rightTankHeight, 70, rightTankHeight - 10);
+            
+            // Draw pipes
+            const pipeY = 170;
+            const actualPipeHeight = Math.max(8, state.wireThickness * 2);
+            const pipeLength = 200 + state.wireLength * 10;
+            const startX = 100;
+            
+            ctx.fillStyle = state.isSystemOn ? '#6B7280' : '#9CA3AF';
+            ctx.fillRect(startX, pipeY, pipeLength, actualPipeHeight);
+            ctx.fillStyle = state.isSystemOn ? '#4B5563' : '#6B7280';
+            ctx.fillRect(startX, pipeY, pipeLength, 3);
+            ctx.fillRect(70, pipeY, 30, actualPipeHeight);
+            ctx.fillRect(startX + pipeLength, pipeY, 50, actualPipeHeight);
+            
+            // Draw valve
+            const valveX = startX + 50;
+            ctx.fillStyle = state.isSystemOn ? greenColor : roseColor;
+            ctx.beginPath();
+            ctx.arc(valveX, pipeY + actualPipeHeight/2, 15, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(state.isSystemOn ? 'AÇIK' : 'KAPALI', valveX, pipeY + actualPipeHeight/2 + 4);
+            
+            ctx.fillStyle = textColor;
+            ctx.font = 'bold 12px Arial';
+            ctx.fillText('VANA', valveX, pipeY + actualPipeHeight + 35);
+            
+            // Draw filter
+            if (state.hasFilter) {
+                const filterX = startX + pipeLength/2;
+                ctx.fillStyle = '#F59E0B';
+                ctx.fillRect(filterX - 20, pipeY - 10, 40, actualPipeHeight + 20);
+                
+                ctx.strokeStyle = '#D97706';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 4; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(filterX - 15 + i * 8, pipeY - 5);
+                    ctx.lineTo(filterX - 15 + i * 8, pipeY + actualPipeHeight + 5);
+                    ctx.stroke();
+                }
+                
+                ctx.fillStyle = 'white';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('FİLTRE', filterX, pipeY - 15);
+                
+                ctx.fillStyle = textColor;
+                ctx.font = 'bold 12px Arial';
+                ctx.fillText('FİLTRE', filterX, pipeY + actualPipeHeight + 35);
+            }
+            
+            // Animate water particles
+            if (state.isSystemOn) {
+                waterParticles.forEach((particle) => {
+                    particle.speed = current * 0.6;
+                    particle.x += particle.speed;
+                    
+                    if (particle.x > startX + pipeLength - 20) {
+                        particle.x = startX + 20;
+                    }
+                    
+                    if (particle.x > valveX - 20 || state.isSystemOn) {
+                        const particleSize = Math.min(4, actualPipeHeight/4);
+                        ctx.fillStyle = '#06B6D4';
+                        ctx.beginPath();
+                        ctx.arc(particle.x, pipeY + actualPipeHeight/2, particleSize, 0, 2 * Math.PI);
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#67E8F9';
+                        ctx.beginPath();
+                        ctx.arc(particle.x - 1, pipeY + actualPipeHeight/2 - 1, particleSize/2, 0, 2 * Math.PI);
+                        ctx.fill();
+                    }
+                });
+            }
+            
+            // Draw labels
+            ctx.fillStyle = accentColor;
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('SU DEPOSU', 60, 40);
+            ctx.fillText(`Seviye: ${state.voltage <= 3 ? 'Düşük' : state.voltage <= 7 ? 'Orta' : 'Yüksek'}`, 60, 60);
+            ctx.fillText('KULLANIM', 390, 40);
+            ctx.fillText('NOKTASI', 390, 60);
+            
+            // Flow rate indicator
+            ctx.fillStyle = greenColor;
+            ctx.font = 'bold 16px Arial';
+            const flowText = !state.isSystemOn ? 'AKIŞ YOK' : 
+                            current <= 1 ? 'ÇOK YAVAŞ' : 
+                            current <= 3 ? 'YAVAŞ' : 
+                            current <= 6 ? 'ORTA' : 'HIZLI';
+            ctx.fillText(`Su Akışı: ${flowText}`, 225, 120);
+            
+            // Directional arrows
+            if (state.isSystemOn && current > 0.1) {
+                ctx.strokeStyle = greenColor;
+                ctx.lineWidth = 3;
+                const arrowY = pipeY - 25;
+                for (let i = startX + 80; i < startX + pipeLength - 40; i += 50) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, arrowY);
+                    ctx.lineTo(i + 20, arrowY);
+                    ctx.moveTo(i + 15, arrowY - 5);
+                    ctx.lineTo(i + 20, arrowY);
+                    ctx.lineTo(i + 15, arrowY + 5);
+                    ctx.stroke();
+                }
+            }
+            
+            // Pipe specifications
+            ctx.fillStyle = '#6B7280';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Boru Kalınlığı: ${state.wireThickness <= 3 ? 'İnce' : state.wireThickness <= 7 ? 'Orta' : 'Kalın'}`, 20, 350);
+            ctx.fillText(`Boru Uzunluğu: ${state.wireLength <= 3 ? 'Kısa' : state.wireLength <= 7 ? 'Orta' : 'Uzun'}`, 20, 370);
+            
+            waterAnimationId = requestAnimationFrame(animateWaterSystem);
+        }
+
+        // Electric circuit animation
+        function animateElectricCircuit() {
+            const canvas = document.getElementById('electricCanvas');
+            const ctx = canvas.getContext('2d');
+            const current = calculateCurrent();
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Get theme colors
+            const panelColor = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim();
+            const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+            const greenColor = getComputedStyle(document.documentElement).getPropertyValue('--green').trim();
+            const roseColor = getComputedStyle(document.documentElement).getPropertyValue('--rose').trim();
+            const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+            
+            // Draw batteries in series
+            const batteryCount = state.voltage;
+            const batteryHeight = 40;
+            let batteryWidth = 20;
+            
+            if (batteryCount > 8) {
+                batteryWidth = Math.max(12, 20 - (batteryCount - 8) * 1);
+            }
+            
+            const maxAvailableWidth = 160;
+            const totalBatteryWidth = batteryCount * batteryWidth;
+            const maxSpacing = 25;
+            const minSpacing = 5;
+            
+            let batterySpacing;
+            if (totalBatteryWidth + (batteryCount - 1) * maxSpacing <= maxAvailableWidth) {
+                batterySpacing = maxSpacing;
+            } else {
+                batterySpacing = Math.max(minSpacing, (maxAvailableWidth - totalBatteryWidth) / Math.max(1, batteryCount - 1));
+            }
+            
+            for (let i = 0; i < batteryCount; i++) {
+                const batteryX = 15 + i * (batteryWidth + batterySpacing);
+                const batteryY = 160;
+                
+                // Battery body
+                ctx.fillStyle = '#4B5563';
+                ctx.fillRect(batteryX - 2, batteryY - 2, batteryWidth + 4, batteryHeight + 4);
+                
+                const gradient = ctx.createLinearGradient(batteryX, batteryY, batteryX + batteryWidth, batteryY + batteryHeight);
+                gradient.addColorStop(0, '#DC2626');
+                gradient.addColorStop(0.3, '#EF4444');
+                gradient.addColorStop(0.7, '#B91C1C');
+                gradient.addColorStop(1, '#991B1B');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(batteryX, batteryY, batteryWidth, batteryHeight);
+                
+                ctx.fillStyle = '#FBBF24';
+                ctx.fillRect(batteryX + 3, batteryY + 8, batteryWidth - 6, 16);
+                
+                const fontSize = batteryCount > 8 ? 5 : 6;
+                ctx.fillStyle = '#1F2937';
+                ctx.font = `bold ${fontSize}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.fillText('1V', batteryX + batteryWidth/2, batteryY + 18);
+                
+                // Battery terminals
+                ctx.fillStyle = '#D1D5DB';
+                ctx.fillRect(batteryX + 7, batteryY - 5, 6, 5);
+                ctx.fillStyle = '#9CA3AF';
+                ctx.fillRect(batteryX + 8, batteryY - 4, 4, 3);
+                ctx.fillStyle = '#374151';
+                ctx.fillRect(batteryX + 2, batteryY + batteryHeight, batteryWidth - 4, 2);
+                
+                // + and - symbols
+                ctx.fillStyle = '#DC2626';
+                ctx.font = `bold ${Math.max(12, 16 - batteryCount)}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2;
+                ctx.strokeText('+', batteryX + batteryWidth/2, batteryY - 8);
+                ctx.fillText('+', batteryX + batteryWidth/2, batteryY - 8);
+                
+                ctx.fillStyle = '#1F2937';
+                ctx.strokeText('−', batteryX + batteryWidth/2, batteryY + batteryHeight + 16);
+                ctx.fillText('−', batteryX + batteryWidth/2, batteryY + batteryHeight + 16);
+            }
+            
+            // Draw connecting wires between batteries
+            ctx.strokeStyle = '#1F2937';
+            ctx.lineWidth = 3;
+            
+            for (let i = 0; i < batteryCount - 1; i++) {
+                const currentBatteryX = 15 + i * (batteryWidth + batterySpacing);
+                const nextBatteryX = 15 + (i + 1) * (batteryWidth + batterySpacing);
+                
+                ctx.beginPath();
+                ctx.moveTo(currentBatteryX + batteryWidth, 160 + batteryHeight + 2);
+                ctx.lineTo(nextBatteryX, 160 + batteryHeight + 2);
+                ctx.lineTo(nextBatteryX, 160 - 5);
+                ctx.stroke();
+            }
+            
+            const firstBatteryX = 15 + batteryWidth/2;
+            const lastBatteryX = 15 + (batteryCount - 1) * (batteryWidth + batterySpacing) + batteryWidth/2;
+            const circuitStartY = 160 - 5;
+            const circuitEndY = 160 + batteryHeight + 2;
+            
+            const wireWidth = Math.max(2, state.wireThickness);
+            ctx.strokeStyle = '#1F2937';
+            ctx.lineWidth = wireWidth;
+            
+            const batteryEndX = lastBatteryX + 10;
+            const switchX = Math.max(batteryEndX + 15, 200);
+            const switchY = 120;
+            
+            // Draw circuit wires
+            ctx.beginPath();
+            ctx.moveTo(firstBatteryX, circuitStartY);
+            ctx.lineTo(firstBatteryX, switchY);
+            ctx.lineTo(switchX, switchY);
+            
+            if (state.isSystemOn) {
+                ctx.lineTo(switchX + 30, switchY);
+                
+                if (state.hasFilter) {
+                    ctx.lineTo(switchX + 60, switchY);
+                    const resistorLength = Math.min(40, Math.max(30, state.wireLength * 8));
+                    ctx.moveTo(switchX + 60 + resistorLength, switchY);
+                    ctx.lineTo(switchX + 80 + resistorLength, switchY);
+                } else {
+                    ctx.lineTo(switchX + 120, switchY);
+                }
+                
+                const resistorLength = state.hasFilter ? Math.min(40, Math.max(30, state.wireLength * 8)) : 0;
+                const bulbX = state.hasFilter ? switchX + 100 + resistorLength : switchX + 140;
+                
+                ctx.lineTo(bulbX, 160);
+                ctx.lineTo(bulbX, 220);
+                ctx.lineTo(lastBatteryX, 220);
+                ctx.lineTo(lastBatteryX, circuitEndY);
+            } else {
+                ctx.moveTo(switchX + 30, switchY);
+                if (state.hasFilter) {
+                    ctx.lineTo(switchX + 60, switchY);
+                    const resistorLength = Math.min(40, Math.max(30, state.wireLength * 8));
+                    ctx.moveTo(switchX + 60 + resistorLength, switchY);
+                    ctx.lineTo(switchX + 80 + resistorLength, switchY);
+                } else {
+                    ctx.lineTo(switchX + 120, switchY);
+                }
+                const resistorLength = state.hasFilter ? Math.min(40, Math.max(30, state.wireLength * 8)) : 0;
+                const bulbX = state.hasFilter ? switchX + 100 + resistorLength : switchX + 140;
+                
+                ctx.lineTo(bulbX, 160);
+                ctx.lineTo(bulbX, 220);
+                ctx.lineTo(lastBatteryX, 220);
+                ctx.lineTo(lastBatteryX, circuitEndY);
+            }
+            ctx.stroke();
+            
+            // Draw switch
+            ctx.strokeStyle = state.isSystemOn ? greenColor : roseColor;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(switchX, switchY);
+            if (state.isSystemOn) {
+                ctx.lineTo(switchX + 30, switchY);
+            } else {
+                ctx.lineTo(switchX + 20, switchY - 15);
+            }
+            ctx.stroke();
+            
+            ctx.fillStyle = state.isSystemOn ? greenColor : roseColor;
+            ctx.beginPath();
+            ctx.arc(switchX, switchY, 5, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(switchX + 30, switchY, 5, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Draw resistor
+            if (state.hasFilter) {
+                const resistorX = switchX + 60;
+                const resistorY = switchY;
+                const resistorLength = Math.min(40, Math.max(30, state.wireLength * 8));
+                const zigzagCount = Math.max(3, Math.floor(resistorLength / 10));
+                
+                ctx.strokeStyle = '#F59E0B';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(resistorX, resistorY);
+                
+                const zigzagWidth = resistorLength / zigzagCount;
+                for (let i = 0; i < zigzagCount; i++) {
+                    ctx.lineTo(resistorX + (i + 0.5) * zigzagWidth, resistorY + (i % 2 === 0 ? -12 : 12));
+                    ctx.lineTo(resistorX + (i + 1) * zigzagWidth, resistorY);
+                }
+                ctx.stroke();
+                
+                ctx.fillStyle = '#F59E0B';
+                ctx.font = 'bold 10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('DİRENÇ', resistorX + resistorLength/2, resistorY - 25);
+            }
+            
+            // Draw light bulb
+            const resistorLength = state.hasFilter ? Math.min(40, Math.max(30, state.wireLength * 8)) : 0;
+            const bulbX = state.hasFilter ? switchX + 100 + resistorLength : switchX + 140;
+            const bulbY = 180;
+            const bulbRadius = 18;
+            
+            // Bulb base
+            ctx.fillStyle = '#6B7280';
+            ctx.fillRect(bulbX - 8, bulbY + bulbRadius - 2, 16, 8);
+            
+            ctx.strokeStyle = '#4B5563';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(bulbX - 8, bulbY + bulbRadius + i * 2);
+                ctx.lineTo(bulbX + 8, bulbY + bulbRadius + i * 2);
+                ctx.stroke();
+            }
+            
+            // Calculate brightness
+            const bulbOn = state.isSystemOn && current > 0.1;
+            const brightness = Math.min(current / 10, 1);
+            
+            // Bulb glass
+            const glassGradient = ctx.createRadialGradient(bulbX - 5, bulbY - 5, 0, bulbX, bulbY, bulbRadius);
+            
+            if (bulbOn) {
+                const glowIntensity = brightness;
+                glassGradient.addColorStop(0, `rgba(254, 243, 199, ${0.8 + glowIntensity * 0.2})`);
+                glassGradient.addColorStop(0.4, `rgba(253, 230, 138, ${0.6 + glowIntensity * 0.4})`);
+                glassGradient.addColorStop(0.7, `rgba(243, 232, 255, ${0.4 + glowIntensity * 0.3})`);
+                glassGradient.addColorStop(1, `rgba(226, 232, 240, ${0.3 + glowIntensity * 0.2})`);
+            } else {
+                glassGradient.addColorStop(0, '#F8FAFC');
+                glassGradient.addColorStop(0.6, '#F1F5F9');
+                glassGradient.addColorStop(1, '#CBD5E1');
+            }
+            
+            ctx.fillStyle = glassGradient;
+            ctx.beginPath();
+            ctx.arc(bulbX, bulbY, bulbRadius, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Highlight
+            ctx.fillStyle = bulbOn ? `rgba(255, 255, 255, ${0.4 + brightness * 0.3})` : 'rgba(255, 255, 255, 0.6)';
+            ctx.beginPath();
+            ctx.arc(bulbX - 6, bulbY - 8, 4, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Filament
+            if (bulbOn) {
+                const filamentAlpha = 0.6 + brightness * 0.4;
+                ctx.strokeStyle = `rgba(255, 140, 0, ${filamentAlpha})`;
+                ctx.lineWidth = 1.5 + brightness * 0.5;
+                
+                ctx.beginPath();
+                ctx.moveTo(bulbX - 3, bulbY + 12);
+                ctx.lineTo(bulbX - 3, bulbY + 2);
+                ctx.lineTo(bulbX + 3, bulbY + 2);
+                ctx.lineTo(bulbX + 3, bulbY + 12);
+                
+                for (let i = 0; i < 8; i++) {
+                    const y = bulbY - 8 + i * 2;
+                    const amplitude = 3 - Math.abs(i - 4) * 0.3;
+                    ctx.moveTo(bulbX - amplitude, y);
+                    ctx.lineTo(bulbX + amplitude, y);
+                }
+                ctx.stroke();
+                
+                // Inner glow
+                if (brightness > 0.3) {
+                    ctx.shadowColor = '#FEF3C7';
+                    ctx.shadowBlur = 25 * brightness;
+                    ctx.fillStyle = `rgba(254, 243, 199, ${brightness * 0.3})`;
+                    ctx.beginPath();
+                    ctx.arc(bulbX, bulbY, bulbRadius + 8, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            } else {
+                ctx.strokeStyle = '#4B5563';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(bulbX - 3, bulbY + 12);
+                ctx.lineTo(bulbX - 3, bulbY + 2);
+                ctx.lineTo(bulbX + 3, bulbY + 2);
+                ctx.lineTo(bulbX + 3, bulbY + 12);
+                
+                for (let i = 0; i < 8; i++) {
+                    const y = bulbY - 8 + i * 2;
+                    const amplitude = 3 - Math.abs(i - 4) * 0.3;
+                    ctx.moveTo(bulbX - amplitude, y);
+                    ctx.lineTo(bulbX + amplitude, y);
+                }
+                ctx.stroke();
+            }
+            
+            // Light rays
+            if (bulbOn && current > 0.1) {
+                const rayCount = Math.max(6, Math.min(30, state.voltage * 3));
+                const rayLength = 25 + (state.voltage * 1.5);
+                const rayAlpha = Math.min(0.8, 0.3 + (state.voltage * 0.05));
+                
+                ctx.strokeStyle = `rgba(255, 215, 0, ${rayAlpha})`;
+                ctx.lineWidth = 1.5 + (state.voltage * 0.08);
+                
+                for (let i = 0; i < rayCount; i++) {
+                    const angle = (2 * Math.PI / rayCount) * i;
+                    const startX = bulbX + Math.cos(angle) * (bulbRadius + 2);
+                    const startY = bulbY + Math.sin(angle) * (bulbRadius + 2);
+                    const endX = bulbX + Math.cos(angle) * rayLength;
+                    const endY = bulbY + Math.sin(angle) * rayLength;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+                    
+                    const arrowSize = 2 + (state.voltage * 0.2);
+                    const arrowAngle = Math.PI / 6;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(endX, endY);
+                    ctx.lineTo(
+                        endX - arrowSize * Math.cos(angle - arrowAngle),
+                        endY - arrowSize * Math.sin(angle - arrowAngle)
+                    );
+                    ctx.moveTo(endX, endY);
+                    ctx.lineTo(
+                        endX - arrowSize * Math.cos(angle + arrowAngle),
+                        endY - arrowSize * Math.sin(angle + arrowAngle)
+                    );
+                    ctx.stroke();
+                }
+                
+                if (state.voltage > 7) {
+                    ctx.shadowColor = '#FFD700';
+                    ctx.shadowBlur = state.voltage * 2;
+                    ctx.fillStyle = `rgba(255, 215, 0, ${Math.min(0.15, state.voltage * 0.01)})`;
+                    ctx.beginPath();
+                    ctx.arc(bulbX, bulbY, bulbRadius + (state.voltage * 1.5), 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+            
+        
+            if (state.isSystemOn && current > 0.1) {
+                electrons.forEach((electron) => {
+                    const baseSpeed = Math.max(0.5, current * 1.2);
+                    electron.speed = baseSpeed;
+                    
+                    const resistorLength = state.hasFilter ? Math.min(40, Math.max(30, state.wireLength * 8)) : 0;
+                    const adjustedBulbX = state.hasFilter ? switchX + 100 + resistorLength : switchX + 140;
+                    
+                    if (electron.pathSegment === 0) {
+                        electron.x = firstBatteryX;
+                        electron.y -= electron.speed;
+                        if (electron.y < switchY) {
+                            electron.pathSegment = 1;
+                            electron.y = switchY;
+                        }
+                    } else if (electron.pathSegment === 1) {
+                        electron.y = switchY;
+                        electron.x += electron.speed;
+                        if (electron.x > switchX + 30) {
+                            electron.pathSegment = 2;
+                        }
+                    } else if (electron.pathSegment === 2) {
+                        electron.y = switchY;
+                        electron.x += electron.speed;
+                        if (state.hasFilter && electron.x > switchX + 60 && electron.x < switchX + 60 + resistorLength) {
+                            electron.speed = baseSpeed * 0.4;
+                        } else {
+                            electron.speed = baseSpeed;
+                        }
+                        if (electron.x > adjustedBulbX - 30) {
+                            electron.pathSegment = 3;
+                        }
+                    } else if (electron.pathSegment === 3) {
+                        electron.x = adjustedBulbX;
+                        electron.y += electron.speed;
+                        if (electron.y > 220) {
+                            electron.pathSegment = 4;
+                            electron.y = 220;
+                        }
+                    } else if (electron.pathSegment === 4) {
+                        electron.y = 220;
+                        electron.x -= electron.speed;
+                        if (electron.x < lastBatteryX) {
+                            electron.pathSegment = 5;
+                        }
+                    } else if (electron.pathSegment === 5) {
+                        electron.x = lastBatteryX;
+                        electron.y += electron.speed;
+                        if (electron.y > circuitEndY) {
+                            electron.x = firstBatteryX;
+                            electron.y = circuitStartY;
+                            electron.pathSegment = 0;
+                            electron.speed = baseSpeed;
+                        }
+                    }
+                    
+                    const electronSize = Math.max(2, Math.min(4, 2 + current * 0.2));
+                    ctx.fillStyle = current > 3 ? '#F59E0B' : current > 1 ? '#FBBF24' : '#FDE68A';
+                    ctx.beginPath();
+                    ctx.arc(electron.x, electron.y, electronSize, 0, 2 * Math.PI);
+                    ctx.fill();
+                    
+                    ctx.fillStyle = '#92400E';
+                    ctx.font = 'bold 6px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('-', electron.x, electron.y + 2);
+                });
+            }
+            
+            // Direction arrows
+            if (state.isSystemOn && current > 0.1) {
+                ctx.strokeStyle = greenColor;
+                ctx.lineWidth = 2;
+                
+                const arrowSpacing = Math.max(15, 50 - current * 3);
+                const resistorLength = state.hasFilter ? Math.min(40, Math.max(30, state.wireLength * 8)) : 0;
+                const adjustedEndX = state.hasFilter ? switchX + 80 + resistorLength : switchX + 120;
+                
+                for (let i = firstBatteryX + 20; i < adjustedEndX; i += arrowSpacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, switchY - 15);
+                    ctx.lineTo(i + 15, switchY - 15);
+                    ctx.moveTo(i + 10, switchY - 20);
+                    ctx.lineTo(i + 15, switchY - 15);
+                    ctx.lineTo(i + 10, switchY - 10);
+                    ctx.stroke();
+                }
+                
+                const adjustedBulbX = state.hasFilter ? switchX + 100 + resistorLength : switchX + 140;
+                for (let i = adjustedBulbX - 20; i > lastBatteryX + 20; i -= arrowSpacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, 235);
+                    ctx.lineTo(i - 15, 235);
+                    ctx.moveTo(i - 10, 230);
+                    ctx.lineTo(i - 15, 235);
+                    ctx.lineTo(i - 10, 240);
+                    ctx.stroke();
+                }
+            }
+            
+            // Labels
+            ctx.fillStyle = roseColor;
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            const batteryGroupX = 15 + (batteryCount * (batteryWidth + batterySpacing)) / 2;
+            ctx.fillText(`SERİ BAĞLI PİLLER (${batteryCount}x1V)`, batteryGroupX, 40);
+            ctx.fillText(`Toplam Gerilim: ${batteryCount}V`, batteryGroupX, 60);
+            
+            ctx.fillStyle = '#F59E0B';
+            const finalBulbX = state.hasFilter ? switchX + 100 + resistorLength : switchX + 140;
+            ctx.fillText('AMPUL', finalBulbX, 40);
+            ctx.fillText(state.isSystemOn && current > 0.1 ? `PARLAKLIK: ${Math.round((current / 12) * 100)}%` : 'SÖNüK', finalBulbX, 60);
+            
+            ctx.fillStyle = '#6B7280';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Tel Kalınlığı: ${state.wireThickness <= 3 ? 'İnce' : state.wireThickness <= 7 ? 'Orta' : 'Kalın'}`, 20, 320);
+            ctx.fillText(`Devre Uzunluğu: ${state.wireLength <= 3 ? 'Kısa' : state.wireLength <= 7 ? 'Orta' : 'Uzun'}`, 20, 340);
+            
+            electricAnimationId = requestAnimationFrame(animateElectricCircuit);
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            initTheme();
+            initParticles();
+            updateSystem();
+            animateWaterSystem();
+            animateElectricCircuit();
+        });
+    </script>
+</body>
+</html>
