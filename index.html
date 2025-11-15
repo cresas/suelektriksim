@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -284,6 +285,14 @@
 		.text-center{
           padding : 20px;
         }
+		
+		.text-lg{
+		font-size : 22px !important;
+		 }
+		 
+		 .font-semibold {
+    	font-size : 22px !important;
+}
     </style>
 </head>
 <body>
@@ -325,7 +334,7 @@
                             💧 Su Tesisatı Sistemi
                         </h2>
                         <div class="flex justify-center">
-                            <canvas id="waterCanvas" width="450" height="380" class="border rounded-lg value-display"></canvas>
+                            <canvas id="waterCanvas" width="550" height="450" class="border rounded-lg value-display"></canvas>
                         </div>
                         <div class="grid grid-cols-2 gap-4 text-xl mt-4">
                             <div class="p-3 rounded-lg control-item-frame">
@@ -346,7 +355,7 @@
                             ⚡ Elektrik Devresi
                         </h2>
                         <div class="flex justify-center">
-                            <canvas id="electricCanvas" width="450" height="350" class="border rounded-lg value-display"></canvas>
+                            <canvas id="electricCanvas" width="550" height="450" class="border rounded-lg value-display"></canvas>
                         </div>
                         <div class="grid grid-cols-2 gap-4 text-xl mt-4">
                             <div class="p-3 rounded-lg control-item-frame">
@@ -942,7 +951,7 @@
             
             // Draw labels
             ctx.fillStyle = accentColor;
-            ctx.font = 'bold 14px Arial';
+            ctx.font = 'bold 18px Arial';
             ctx.textAlign = 'center';
             ctx.fillText('SU DEPOSU', 60, 40);
             ctx.fillText(`Seviye: ${state.voltage <= 3 ? 'Düşük' : state.voltage <= 7 ? 'Orta' : 'Yüksek'}`, 60, 60);
@@ -976,7 +985,7 @@
             
             // Pipe specifications
             ctx.fillStyle = '#6B7280';
-            ctx.font = '12px Arial';
+            ctx.font = '20px Arial';
             ctx.textAlign = 'left';
             ctx.fillText(`Boru Kalınlığı: ${state.wireThickness <= 3 ? 'İnce' : state.wireThickness <= 7 ? 'Orta' : 'Kalın'}`, 20, 350);
             ctx.fillText(`Boru Uzunluğu: ${state.wireLength <= 3 ? 'Kısa' : state.wireLength <= 7 ? 'Orta' : 'Uzun'}`, 20, 370);
@@ -1434,7 +1443,7 @@
             
             // Labels
             ctx.fillStyle = roseColor;
-            ctx.font = 'bold 14px Arial';
+            ctx.font = 'bold 15px Arial';
             ctx.textAlign = 'center';
             const batteryGroupX = 15 + (batteryCount * (batteryWidth + batterySpacing)) / 2;
             ctx.fillText(`SERİ BAĞLI PİLLER (${batteryCount}x1V)`, batteryGroupX, 40);
@@ -1446,7 +1455,7 @@
             ctx.fillText(state.isSystemOn && current > 0.1 ? `PARLAKLIK: ${Math.round((current / 12) * 100)}%` : 'SÖNüK', finalBulbX, 60);
             
             ctx.fillStyle = '#6B7280';
-            ctx.font = '12px Arial';
+            ctx.font = '20px Arial';
             ctx.textAlign = 'left';
             ctx.fillText(`Tel Kalınlığı: ${state.wireThickness <= 3 ? 'İnce' : state.wireThickness <= 7 ? 'Orta' : 'Kalın'}`, 20, 320);
             ctx.fillText(`Devre Uzunluğu: ${state.wireLength <= 3 ? 'Kısa' : state.wireLength <= 7 ? 'Orta' : 'Uzun'}`, 20, 340);
