@@ -1,4 +1,6 @@
 
+
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -70,6 +72,13 @@
 
 		  overflow : hidden;
         }
+		
+		   @media (max-width: 768px) {
+            body {
+                overflow : auto;
+            }
+			 }
+			
 
         h1 {
           margin-top: 0;
@@ -293,6 +302,8 @@
 		 .font-semibold {
     	font-size : 22px !important;
 }
+
+      
     </style>
 </head>
 <body>
@@ -410,7 +421,7 @@
                                     <div id="voltageValue" class="text-xl font-bold min-w-[2.5rem] text-center value-display px-2 py-1 rounded" style="color: var(--rose)">5</div>
                                     <button onclick="incrementValue('voltage')" class="h-8 w-8 rounded control-button">+</button>
                                 </div>
-                                <div id="voltageLabel" class="text-xs" style="color: var(--rose-glow)">Orta</div>
+                                <div id="voltageLabel" class="xl" style="color: var(--rose-glow)">Orta</div>
                             </div>
                         </div>
 
@@ -436,7 +447,7 @@
                                         <div id="resistanceValue" class="text-xl font-bold min-w-[2.5rem] text-center value-display px-2 py-1 rounded" style="color: var(--accent)">2</div>
                                         <button onclick="incrementValue('resistance')" class="h-8 w-8 rounded control-button">+</button>
                                     </div>
-                                    <div id="resistanceLabel" class="text-xs" style="color: var(--accent-glow)">Az</div>
+                                    <div id="resistanceLabel" class="text-xl" style="color: var(--accent-glow)">Az</div>
                                 </div>
                             </div>
                         </div>
@@ -456,7 +467,7 @@
                                     <div id="wireThicknessValue" class="text-xl font-bold min-w-[2.5rem] text-center value-display px-2 py-1 rounded" style="color: var(--green)">5</div>
                                     <button onclick="incrementValue('wireThickness')" class="h-8 w-8 rounded control-button">+</button>
                                 </div>
-                                <div id="wireThicknessLabel" class="text-xs" style="color: var(--green-glow)">Orta</div>
+                                <div id="wireThicknessLabel" class="text-xl" style="color: var(--green-glow)">Orta</div>
                             </div>
                         </div>
 
@@ -475,7 +486,7 @@
                                     <div id="wireLengthValue" class="text-xl font-bold min-w-[2.5rem] text-center value-display px-2 py-1 rounded" style="color: var(--accent)">5</div>
                                     <button onclick="incrementValue('wireLength')" class="h-8 w-8 rounded control-button">+</button>
                                 </div>
-                                <div id="wireLengthLabel" class="text-xs" style="color: var(--accent-glow)">Orta</div>
+                                <div id="wireLengthLabel" class="text-xl" style="color: var(--accent-glow)">Orta</div>
                             </div>
                         </div>
 
@@ -891,12 +902,12 @@
             ctx.fill();
             
             ctx.fillStyle = 'white';
-            ctx.font = 'bold 12px Arial';
+            ctx.font = 'bold 15px Arial';
             ctx.textAlign = 'center';
             ctx.fillText(state.isSystemOn ? 'AÇIK' : 'KAPALI', valveX, pipeY + actualPipeHeight/2 + 4);
             
-            ctx.fillStyle = textColor;
-            ctx.font = 'bold 12px Arial';
+            ctx.fillStyle = 'black';
+            ctx.font = 'bold 14px Arial';
             ctx.fillText('VANA', valveX, pipeY + actualPipeHeight + 35);
             
             // Draw filter
@@ -919,8 +930,8 @@
                 ctx.textAlign = 'center';
                 ctx.fillText('FİLTRE', filterX, pipeY - 15);
                 
-                ctx.fillStyle = textColor;
-                ctx.font = 'bold 12px Arial';
+                ctx.fillStyle = 'black';
+                ctx.font = 'bold 14px Arial';
                 ctx.fillText('FİLTRE', filterX, pipeY + actualPipeHeight + 35);
             }
             
@@ -951,16 +962,18 @@
             
             // Draw labels
             ctx.fillStyle = accentColor;
-            ctx.font = 'bold 18px Arial';
+            ctx.font = 'bold 22px Arial';
             ctx.textAlign = 'center';
-            ctx.fillText('SU DEPOSU', 60, 40);
-            ctx.fillText(`Seviye: ${state.voltage <= 3 ? 'Düşük' : state.voltage <= 7 ? 'Orta' : 'Yüksek'}`, 60, 60);
+            ctx.fillText('SU DEPOSU', 72, 40);
+			
+            ctx.fillText(`Seviye: ${state.voltage <= 3 ? 'Düşük' : state.voltage <= 7 ? 'Orta' : 'Yüksek'}`, 72, 72);
             ctx.fillText('KULLANIM', 390, 40);
             ctx.fillText('NOKTASI', 390, 60);
+			
             
             // Flow rate indicator
             ctx.fillStyle = greenColor;
-            ctx.font = 'bold 16px Arial';
+            ctx.font = 'bold 22px Arial';
             const flowText = !state.isSystemOn ? 'AKIŞ YOK' : 
                             current <= 1 ? 'ÇOK YAVAŞ' : 
                             current <= 3 ? 'YAVAŞ' : 
@@ -985,7 +998,7 @@
             
             // Pipe specifications
             ctx.fillStyle = '#6B7280';
-            ctx.font = '20px Arial';
+            ctx.font = '21px Arial';
             ctx.textAlign = 'left';
             ctx.fillText(`Boru Kalınlığı: ${state.wireThickness <= 3 ? 'İnce' : state.wireThickness <= 7 ? 'Orta' : 'Kalın'}`, 20, 350);
             ctx.fillText(`Boru Uzunluğu: ${state.wireLength <= 3 ? 'Kısa' : state.wireLength <= 7 ? 'Orta' : 'Uzun'}`, 20, 370);
@@ -1050,7 +1063,7 @@
                 
                 const fontSize = batteryCount > 8 ? 5 : 6;
                 ctx.fillStyle = '#1F2937';
-                ctx.font = `bold ${fontSize}px Arial`;
+                ctx.font = `bold 11px Arial`;
                 ctx.textAlign = 'center';
                 ctx.fillText('1V', batteryX + batteryWidth/2, batteryY + 18);
                 
@@ -1189,7 +1202,7 @@
                 ctx.stroke();
                 
                 ctx.fillStyle = '#F59E0B';
-                ctx.font = 'bold 10px Arial';
+                ctx.font = 'bold 16px Arial';
                 ctx.textAlign = 'center';
                 ctx.fillText('DİRENÇ', resistorX + resistorLength/2, resistorY - 25);
             }
@@ -1443,22 +1456,22 @@
             
             // Labels
             ctx.fillStyle = roseColor;
-            ctx.font = 'bold 15px Arial';
+            ctx.font = 'bold 22px Arial';
             ctx.textAlign = 'center';
-            const batteryGroupX = 15 + (batteryCount * (batteryWidth + batterySpacing)) / 2;
+            const batteryGroupX = 55 + (batteryCount * (batteryWidth + batterySpacing)) / 2;
             ctx.fillText(`SERİ BAĞLI PİLLER (${batteryCount}x1V)`, batteryGroupX, 40);
-            ctx.fillText(`Toplam Gerilim: ${batteryCount}V`, batteryGroupX, 60);
+            ctx.fillText(`Toplam Gerilim: ${batteryCount}V`, batteryGroupX, 72);
             
             ctx.fillStyle = '#F59E0B';
-            const finalBulbX = state.hasFilter ? switchX + 100 + resistorLength : switchX + 140;
+            const finalBulbX = state.hasFilter ? switchX + 180 + resistorLength : switchX + 140;
             ctx.fillText('AMPUL', finalBulbX, 40);
-            ctx.fillText(state.isSystemOn && current > 0.1 ? `PARLAKLIK: ${Math.round((current / 12) * 100)}%` : 'SÖNüK', finalBulbX, 60);
+            ctx.fillText(state.isSystemOn && current > 0.1 ? `PARLAKLIK: ${Math.round((current / 12) * 100)}%` : 'SÖNüK', finalBulbX, 72);
             
             ctx.fillStyle = '#6B7280';
             ctx.font = '20px Arial';
             ctx.textAlign = 'left';
-            ctx.fillText(`Tel Kalınlığı: ${state.wireThickness <= 3 ? 'İnce' : state.wireThickness <= 7 ? 'Orta' : 'Kalın'}`, 20, 320);
-            ctx.fillText(`Devre Uzunluğu: ${state.wireLength <= 3 ? 'Kısa' : state.wireLength <= 7 ? 'Orta' : 'Uzun'}`, 20, 340);
+            ctx.fillText(`Tel Kalınlığı: ${state.wireThickness <= 3 ? 'İnce' : state.wireThickness <= 7 ? 'Orta' : 'Kalın'}`, 20, 350);
+            ctx.fillText(`Devre Uzunluğu: ${state.wireLength <= 3 ? 'Kısa' : state.wireLength <= 7 ? 'Orta' : 'Uzun'}`, 20, 370);
             
             electricAnimationId = requestAnimationFrame(animateElectricCircuit);
         }
